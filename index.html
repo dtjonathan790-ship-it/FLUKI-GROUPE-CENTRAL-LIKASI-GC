@@ -1,5 +1,4 @@
 
-
 <!DOCTYPE html>
 <html lang="fr">
 <head>
@@ -12,19 +11,47 @@
 body{margin:0;font-family:Arial,sans-serif;background:#f1f4f8;color:#172033}
 header{background:#123d30;color:white;padding:22px 16px;text-align:center}
 header h2{margin:0;font-size:22px}
-header p{color:#c9e6d8}
+header p{margin:8px 0;color:#c9e6d8}
 main{max-width:700px;margin:auto;padding:15px}
 .panel{background:white;border-radius:13px;padding:17px;margin-bottom:15px;box-shadow:0 2px 8px #0001}
 input,select,button,textarea{width:100%;padding:13px;margin:7px 0;border:1px solid #d6dce4;border-radius:8px;font-size:15px}
 button{background:#176b4d;color:white;border:0;font-weight:bold;cursor:pointer}
-.secondary{background:#e5eee9;color:#14533c}
+button.secondary{background:#e5eee9;color:#14533c}
 .hidden{display:none!important}
 nav{display:grid;grid-template-columns:repeat(2,1fr);gap:7px;margin-bottom:15px}
 nav button{font-size:13px;padding:12px 5px}
 .item{padding:12px 0;border-bottom:1px solid #e5e8ed;overflow-wrap:anywhere}
 .small{font-size:12px;color:#718096}
-#messages{height:300px;overflow-y:auto;background:#f5f7f9;padding:10px;border-radius:9px}
-.message{background:#e3f3e9;padding:10px;border-radius:9px;margin:7px 0;overflow-wrap:anywhere}
+#messages{
+height:380px;
+overflow-y:auto;
+background:#e9eee9;
+padding:12px;
+border-radius:12px;
+display:flex;
+flex-direction:column;
+}
+.message{
+background:white;
+padding:11px;
+border-radius:12px 12px 12px 3px;
+margin:7px 35px 7px 0;
+box-shadow:0 1px 3px #0001;
+overflow-wrap:anywhere;
+max-width:85%;
+align-self:flex-start;
+}
+.message.mine{
+background:#d9fdd3;
+border-radius:12px 12px 3px 12px;
+margin:7px 0 7px 35px;
+align-self:flex-end;
+}
+.message strong{display:block;color:#176b4d;margin-bottom:5px}
+.message .small{text-align:right;margin-top:6px}
+.chat-input{display:flex;gap:7px;align-items:center}
+.chat-input textarea{flex:1;resize:none;margin:7px 0}
+.chat-input button{width:85px;padding:13px 5px}
 .online{color:#16864c;font-weight:bold}
 footer{text-align:center;color:#78838d;font-size:12px;padding:15px}
 </style>
@@ -62,7 +89,7 @@ footer{text-align:center;color:#78838d;font-size:12px;padding:15px}
 </select>
 
 <input id="regEmail" type="email" placeholder="Adresse e-mail">
-<input id="regPassword" type="password" placeholder="Mot de passe (6 caractères minimum)">
+<input id="regPassword" type="password" placeholder="Créer un mot de passe">
 
 <button onclick="register()">CRÉER MON COMPTE</button>
 <p id="authStatus" class="small"></p>
@@ -70,7 +97,7 @@ footer{text-align:center;color:#78838d;font-size:12px;padding:15px}
 
 <section id="waiting" class="panel hidden">
 <h3>Compte en attente</h3>
-<p>Votre compte est créé. Attendez la validation de l'administration du FLUKI GROUPE CENTRAL.</p>
+<p>Votre compte a été créé. Attendez la validation de l'administration du FLUKI GROUPE CENTRAL.</p>
 <button onclick="logout()">DÉCONNEXION</button>
 </section>
 
@@ -92,9 +119,16 @@ footer{text-align:center;color:#78838d;font-size:12px;padding:15px}
 
 <section id="chat" class="panel">
 <h3>Communication</h3>
-<div id="messages"></div>
+<p class="small">FLUKI GROUPE CENTRAL – Messagerie générale</p>
+
+<div id="messages">
+<p class="small">Chargement des messages...</p>
+</div>
+
+<div class="chat-input">
 <textarea id="messageText" rows="2" placeholder="Écrire un message..."></textarea>
 <button onclick="sendMessage()">ENVOYER</button>
+</div>
 </section>
 
 <section id="calendar" class="panel hidden">
@@ -203,6 +237,7 @@ status("Compte créé. En attente de validation.");
 }catch(e){
 status("Erreur : "+e.message);
 }
+
 }
 
 async function login(){
@@ -220,6 +255,7 @@ await auth.signInWithEmailAndPassword(email,password);
 }catch(e){
 status("Connexion impossible : "+e.message);
 }
+
 }
 
 function logout(){
@@ -250,7 +286,7 @@ const ref=db.ref("users/"+user.uid);
 let snap=await ref.once("value");
 let profile=snap.val();
 
-if(!profile && isAdmin){
+if(!profile&&isAdmin){
 
 profile={
 name:"DT Jonathan",
@@ -261,6 +297,7 @@ status:"approved"
 };
 
 await ref.set(profile);
+
 }
 
 if(!profile){
@@ -271,7 +308,7 @@ return;
 
 currentProfile=profile;
 
-if(isAdmin && profile.status!=="approved"){
+if(isAdmin&&profile.status!=="approved"){
 await ref.update({status:"approved"});
 profile.status="approved";
 }
@@ -283,6 +320,7 @@ if(profile.status!=="approved"){
 document.getElementById("waiting").classList.remove("hidden");
 document.getElementById("application").classList.add("hidden");
 return;
+
 }
 
 document.getElementById("waiting").classList.add("hidden");
@@ -301,6 +339,9 @@ loadMessages();
 loadEvents();
 loadMembers();
 loadPresence();
+
+if(isAdmin)loadPending();
+
 startPresence();
 
 }catch(e){
@@ -312,6 +353,8 @@ status("Erreur de base de données : "+e.message);
 
 });
 
+/* MESSAGERIE AMELIOREE */
+
 function loadMessages(){
 
 db.ref("messages").limitToLast(100).on("value",snap=>{
@@ -319,21 +362,31 @@ db.ref("messages").limitToLast(100).on("value",snap=>{
 const box=document.getElementById("messages");
 box.innerHTML="";
 
+if(!snap.exists()){
+box.textContent="Aucun message pour le moment. Commencez la conversation !";
+return;
+}
+
 snap.forEach(child=>{
 
 const m=child.val();
+
 const div=document.createElement("div");
-div.className="message";
+
+div.className="message"+(m.uid===currentUser.uid?" mine":"");
 
 const name=document.createElement("strong");
-name.textContent=(m.name||"Membre")+" : ";
+name.textContent=m.uid===currentUser.uid?"Vous":(m.name||"Membre");
 
-const content=document.createElement("span");
+const content=document.createElement("div");
 content.textContent=m.text||"";
 
 const time=document.createElement("div");
 time.className="small";
-time.textContent=m.time?new Date(m.time).toLocaleString("fr-FR"):"";
+time.textContent=m.time?new Date(m.time).toLocaleTimeString("fr-FR",{
+hour:"2-digit",
+minute:"2-digit"
+}):"";
 
 div.append(name,content,time);
 box.appendChild(div);
@@ -343,6 +396,7 @@ box.appendChild(div);
 box.scrollTop=box.scrollHeight;
 
 });
+
 }
 
 async function sendMessage(){
@@ -408,6 +462,7 @@ box.appendChild(div);
 });
 
 });
+
 }
 
 async function addEvent(){
@@ -491,6 +546,7 @@ box.appendChild(p);
 });
 
 });
+
 }
 
 function loadPending(){
