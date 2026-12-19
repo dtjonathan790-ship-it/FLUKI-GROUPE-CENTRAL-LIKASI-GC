@@ -2,540 +2,82 @@
 <!DOCTYPE html>
 <html lang="fr">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#075e54">
-<title>FLUKI GROUPE CENTRAL</title>
-
-<style>
-*{box-sizing:border-box}
-body{margin:0;font-family:Arial,sans-serif;background:#eef1f4;color:#222}
-header{background:#075e54;color:white;padding:20px 16px}
-header h2{margin:0;font-size:21px}
-header p{font-size:12px;margin:7px 0 0}
-main{max-width:650px;margin:auto;padding:12px}
-.card{background:white;padding:16px;border-radius:12px;margin:12px 0}
-input,textarea,button{width:100%;padding:13px;margin:6px 0;border-radius:8px;font-size:15px}
-input,textarea{border:1px solid #ddd}
-button{border:0;background:#075e54;color:white;font-weight:bold}
-button.secondary{background:#e5e5e5;color:#222}
-button:disabled{opacity:.5}
-nav{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;margin:12px 0}
-nav button{font-size:11px;padding:12px 3px}
-.page{display:none}
-.page.active{display:block}
-.msg{background:#e7f6ee;padding:11px;border-radius:10px;margin:8px 0;overflow-wrap:anywhere}
-.small{font-size:12px;color:#777}
-.hidden{display:none!important}
-h3{color:#075e54}
-</style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#075b35">
+  <title>FLUKI GROUPE CENTRAL</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background: #f1f5f2;
+      color: #17251c;
+    }
+    header {
+      background: #075b35;
+      color: white;
+      text-align: center;
+      padding: 28px 15px;
+    }
+    header h1 { margin: 0; font-size: 24px; }
+    header p { margin-bottom: 0; }
+    main { padding: 20px; max-width: 600px; margin: auto; }
+    .card {
+      background: white;
+      padding: 20px;
+      margin: 15px 0;
+      border-radius: 12px;
+      box-shadow: 0 2px 8px #0001;
+    }
+    h2 { color: #075b35; font-size: 19px; }
+    button {
+      width: 100%;
+      padding: 14px;
+      border: 0;
+      border-radius: 8px;
+      background: #075b35;
+      color: white;
+      font-size: 16px;
+    }
+    footer { text-align: center; padding: 25px; color: #66736a; }
+  </style>
 </head>
-
 <body>
-
-<header>
-<h2>FLUKI GROUPE CENTRAL</h2>
-<p>Direction Urbaine de Likasi</p>
-<p>Héritage du Saint-Esprit</p>
-</header>
-
-<main>
-
-<section id="login" class="card">
-<h3>Bienvenue au FLUKI</h3>
-<p>Connectez-vous à votre espace musical.</p>
-
-<input id="email" type="email" placeholder="Adresse e-mail">
-<input id="password" type="password" placeholder="Mot de passe">
-
-<button onclick="loginUser()">SE CONNECTER</button>
-
-<hr>
-
-<h3>Demande d'inscription</h3>
-<input id="name" placeholder="Nom complet">
-
-<input id="partition" list="partitions" placeholder="Choisir une partition">
-<datalist id="partitions">
-<option value="FLÛTE 1">
-<option value="FLÛTE 2">
-<option value="FLÛTE 3">
-<option value="FLÛTE 4">
-<option value="BATTERIE">
-</datalist>
-
-<button onclick="registerUser()">ENVOYER MA DEMANDE</button>
-
-<p class="small">Les nouveaux membres doivent attendre la validation de l'administration.</p>
-<p id="authMessage"></p>
-</section>
-
-<section id="application" class="hidden">
-
-<div class="card">
-<h3 id="welcome">Bienvenue</h3>
-<p id="status" class="small"></p>
-<button class="secondary" onclick="logoutUser()">Déconnexion</button>
-</div>
-
-<nav>
-<button onclick="showPage('chat')">Messages</button>
-<button onclick="showPage('calendar')">Calendrier</button>
-<button onclick="showPage('members')">Membres</button>
-<button onclick="showPage('presence')">En ligne</button>
-</nav>
-
-<div id="chat" class="page active card">
-<h3>Communication</h3>
-<div id="messages"></div>
-<textarea id="messageText" placeholder="Écrire un message..."></textarea>
-<button onclick="sendMessage()">Envoyer</button>
-</div>
-
-<div id="calendar" class="page card">
-<h3>Calendrier des activités</h3>
-<div id="events"></div>
-
-<div id="adminEvent" class="hidden">
-<hr>
-<h3>Nouvelle activité</h3>
-<input id="eventTitle" placeholder="Titre de l'activité">
-<input id="eventDate" type="date">
-<textarea id="eventDescription" placeholder="Description"></textarea>
-<button onclick="addEvent()">Publier</button>
-</div>
-</div>
-
-<div id="members" class="page card">
-<h3>Membres par partition</h3>
-<div id="memberList"></div>
-
-<div id="adminMembers" class="hidden">
-<hr>
-<h3>Demandes d'inscription</h3>
-<div id="requests"></div>
-</div>
-</div>
-
-<div id="presence" class="page card">
-<h3>Membres en ligne</h3>
-<div id="onlineList"></div>
-</div>
-
-</section>
-
-</main>
-
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
-
-<script>
-
-// CONFIGURATION FIREBASE FLUKI
-
-const firebaseConfig = {
- apiKey: "AIzaSyAhhWntamHg9pkroRhZlv8Fw8ZY_0_Nnsk",
- authDomain: "fluki-groupe.firebaseapp.com",
- databaseURL: "https://fluki-groupe-default-rtdb.firebaseio.com",
- projectId: "fluki-groupe",
- storageBucket: "fluki-groupe.firebasestorage.app",
- messagingSenderId: "998777967564",
- appId: "1:998777967564:web:6ca70e9b2e3f9a50e04369"
-};
-
-const ADMIN_EMAIL = "Dtjonathan790@gmail.com".toLowerCase();
-
-firebase.initializeApp(firebaseConfig);
-
-const auth = firebase.auth();
-const db = firebase.database();
-
-let currentUser = null;
-let isAdmin = false;
-let activeListeners = false;
-
-function message(text){
- document.getElementById("authMessage").textContent=text;
-}
-
-function showPage(id){
- document.querySelectorAll(".page").forEach(p=>{
-  p.classList.remove("active");
- });
- document.getElementById(id).classList.add("active");
-}
-
-// INSCRIPTION
-
-async function registerUser(){
-
- const name=document.getElementById("name").value.trim();
- const email=document.getElementById("email").value.trim().toLowerCase();
- const password=document.getElementById("password").value;
- const partition=document.getElementById("partition").value.trim().toUpperCase();
-
- if(!name||!email||!password||!partition){
-  message("Veuillez remplir tous les champs.");
-  return;
- }
-
- if(password.length<6){
-  message("Le mot de passe doit contenir au moins 6 caractères.");
-  return;
- }
-
- if(!["FLÛTE 1","FLÛTE 2","FLÛTE 3","FLÛTE 4","BATTERIE"].includes(partition)){
-  message("Choisissez une partition valide.");
-  return;
- }
-
- if(email===ADMIN_EMAIL){
-  message("Le compte administrateur doit être créé séparément dans Firebase Authentication.");
-  return;
- }
-
- try{
-
-  const result=await auth.createUserWithEmailAndPassword(email,password);
-
-  await db.ref("users/"+result.user.uid).set({
-   name:name,
-   email:email,
-   partition:partition,
-   status:"pending",
-   role:"member",
-   createdAt:firebase.database.ServerValue.TIMESTAMP
-  });
-
-  await result.user.sendEmailVerification();
-
-  message("Demande enregistrée. Vérifiez votre boîte e-mail puis attendez la validation de l'administration.");
-
- }catch(error){
-  message("Erreur : "+error.message);
- }
-
-}
-
-// CONNEXION
-
-async function loginUser(){
-
- const email=document.getElementById("email").value.trim();
- const password=document.getElementById("password").value;
-
- try{
-  await auth.signInWithEmailAndPassword(email,password);
- }catch(error){
-  message("Connexion impossible : "+error.message);
- }
-
-}
-
-// DÉCONNEXION
-
-async function logoutUser(){
-
- if(currentUser){
-  await db.ref("presence/"+currentUser.uid).update({online:false});
- }
-
- await auth.signOut();
-}
-
-// AUTHENTIFICATION
-
-auth.onAuthStateChanged(async user=>{
-
- currentUser=user;
- activeListeners=false;
-
- if(!user){
-
-  document.getElementById("login").classList.remove("hidden");
-  document.getElementById("application").classList.add("hidden");
-  return;
- }
-
- try{
-
-  const adminEmail=user.email.toLowerCase()===ADMIN_EMAIL;
-
-  if(!user.emailVerified){
-   document.getElementById("application").classList.add("hidden");
-   document.getElementById("login").classList.remove("hidden");
-   message("Vérifiez votre adresse e-mail avant de vous connecter. Puis reconnectez-vous.");
-   await auth.signOut();
-   return;
-  }
-
-  const profileRef=db.ref("users/"+user.uid);
-  let snap=await profileRef.once("value");
-  let profile=snap.val();
-
-  // INITIALISATION DU COMPTE ADMINISTRATEUR
-
-  if(adminEmail && !profile){
-
-   await profileRef.set({
-    name:"DT JONATHAN",
-    email:user.email,
-    partition:"ADMINISTRATION",
-    status:"approved",
-    role:"admin"
-   });
-
-   snap=await profileRef.once("value");
-   profile=snap.val();
-  }
-
-  if(!profile){
-   message("Profil introuvable. Contactez l'administration.");
-   await auth.signOut();
-   return;
-  }
-
-  if(!adminEmail && profile.status!=="approved"){
-   message("Votre compte attend la validation de l'administration.");
-   await auth.signOut();
-   return;
-  }
-
-  isAdmin=adminEmail;
-
-  document.getElementById("login").classList.add("hidden");
-  document.getElementById("application").classList.remove("hidden");
-
-  document.getElementById("welcome").textContent="Bienvenue "+profile.name;
-
-  document.getElementById("status").textContent=
-   isAdmin?"Administrateur":"Membre : "+profile.partition;
-
-  document.getElementById("adminEvent").classList.toggle("hidden",!isAdmin);
-  document.getElementById("adminMembers").classList.toggle("hidden",!isAdmin);
-
-  startListeners();
-
- }catch(error){
-  message("Erreur Firebase : "+error.message);
- }
-
-});
-
-// MESSAGES EN TEMPS RÉEL
-
-function startListeners(){
-
- if(activeListeners)return;
- activeListeners=true;
-
- db.ref("messages").limitToLast(50).on("value",snap=>{
-
-  const box=document.getElementById("messages");
-  box.innerHTML="";
-
-  snap.forEach(child=>{
-
-   const m=child.val();
-   const div=document.createElement("div");
-
-   div.className="msg";
-   div.textContent=m.name+": "+m.text;
-
-   box.appendChild(div);
-
-  });
-
- });
-
- // CALENDRIER
-
- db.ref("events").on("value",snap=>{
-
-  const box=document.getElementById("events");
-  box.innerHTML="";
-
-  snap.forEach(child=>{
-
-   const e=child.val();
-   const div=document.createElement("div");
-
-   div.className="msg";
-   div.textContent=e.date+" - "+e.title+" : "+(e.description||"");
-
-   box.appendChild(div);
-
-  });
-
- });
-
- // MEMBRES ET VALIDATION
-
- db.ref("users").on("value",snap=>{
-
-  const box=document.getElementById("memberList");
-  const requests=document.getElementById("requests");
-
-  box.innerHTML="";
-  requests.innerHTML="";
-
-  snap.forEach(child=>{
-
-   const u=child.val();
-   const uid=child.key;
-
-   if(u.status==="approved" && u.role!=="admin"){
-
-    const div=document.createElement("div");
-    div.className="msg";
-    div.textContent=u.partition+" : "+u.name;
-
-    box.appendChild(div);
-
-   }
-
-   if(isAdmin && u.status==="pending"){
-
-    const div=document.createElement("div");
-    div.className="msg";
-    div.textContent=u.name+" - "+u.email+" - "+u.partition;
-
-    const btn=document.createElement("button");
-    btn.textContent="Valider le membre";
-
-    btn.onclick=async()=>{
-     try{
-      await db.ref("users/"+uid).update({status:"approved"});
-      alert("Membre validé.");
-     }catch(e){
-      alert("Erreur : "+e.message);
-     }
-    };
-
-    requests.appendChild(div);
-    requests.appendChild(btn);
-
-   }
-
-  });
-
- });
-
- // PRÉSENCE EN LIGNE
-
- db.ref("presence").on("value",snap=>{
-
-  const box=document.getElementById("onlineList");
-  box.innerHTML="";
-
-  snap.forEach(child=>{
-
-   const p=child.val();
-
-   if(p.online){
-
-    const div=document.createElement("div");
-    div.className="msg";
-    div.textContent="🟢 "+p.name;
-
-    box.appendChild(div);
-
-   }
-
-  });
-
- });
-
- // STATUT DE CONNEXION
-
- const presenceRef=db.ref("presence/"+currentUser.uid);
-
- db.ref(".info/connected").on("value",snap=>{
-
-  if(snap.val()===true){
-
-   presenceRef.onDisconnect().update({online:false});
-
-   presenceRef.update({
-    name:document.getElementById("welcome").textContent.replace("Bienvenue ",""),
-    online:true
-   });
-
-  }
-
- });
-
-}
-
-// ENVOYER UN MESSAGE
-
-async function sendMessage(){
-
- const input=document.getElementById("messageText");
- const text=input.value.trim();
-
- if(!text||!currentUser)return;
-
- try{
-
-  const profile=(await db.ref("users/"+currentUser.uid).once("value")).val();
-
-  await db.ref("messages").push({
-
-   name:profile.name,
-   text:text,
-   uid:currentUser.uid,
-   time:firebase.database.ServerValue.TIMESTAMP
-
-  });
-
-  input.value="";
-
- }catch(error){
-  alert("Impossible d'envoyer : "+error.message);
- }
-
-}
-
-// AJOUTER UNE ACTIVITÉ
-
-async function addEvent(){
-
- if(!isAdmin)return;
-
- const title=document.getElementById("eventTitle").value.trim();
- const date=document.getElementById("eventDate").value;
- const description=document.getElementById("eventDescription").value.trim();
-
- if(!title||!date){
-  alert("Remplissez le titre et la date.");
-  return;
- }
-
- try{
-
-  await db.ref("events").push({
-
-   title:title,
-   date:date,
-   description:description,
-   createdAt:firebase.database.ServerValue.TIMESTAMP
-
-  });
-
-  document.getElementById("eventTitle").value="";
-  document.getElementById("eventDate").value="";
-  document.getElementById("eventDescription").value="";
-
-  alert("Activité publiée.");
-
- }catch(error){
-  alert("Erreur : "+error.message);
- }
-
-}
-
-</script>
+  <header>
+    <h1>FLUKI GROUPE CENTRAL</h1>
+    <p>Direction Urbaine de Likasi</p>
+    <p>Héritage du Saint-Esprit</p>
+  </header>
+
+  <main>
+    <div class="card">
+      <h2>Bienvenue</h2>
+      <p>Bienvenue dans l'espace numérique officiel du FLUKI Groupe Central de Likasi.</p>
+    </div>
+
+    <div class="card">
+      <h2>Communication</h2>
+      <p>Espace de communication des membres.</p>
+      <button onclick="alert('Messagerie en préparation')">Ouvrir la messagerie</button>
+    </div>
+
+    <div class="card">
+      <h2>Calendrier des activités</h2>
+      <p>Consultez les activités et les programmes du Groupe Central.</p>
+    </div>
+
+    <div class="card">
+      <h2>Membres par partition</h2>
+      <p>Flûte 1, Flûte 2, Flûte 3, Flûte 4 et Batterie.</p>
+    </div>
+
+    <div class="card">
+      <h2>Présence en ligne</h2>
+      <p>Espace de suivi des membres.</p>
+    </div>
+  </main>
+
+  <footer>FLUKI GROUPE CENTRAL © 2026</footer>
 </body>
 </html>
