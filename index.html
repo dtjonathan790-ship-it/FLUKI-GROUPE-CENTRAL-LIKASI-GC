@@ -1,691 +1,291 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#123d30">
+<title>FLUKI GROUPE CENTRAL</title>
+<style>
+:root{--green:#123d30;--green2:#176b4d;--gold:#c6a45b;--bg:#f3f6f4;--ink:#17251f;--muted:#6c7972;--line:#e3eae5;--white:#fff}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);font-family:Arial,sans-serif;color:var(--ink)}
+header{background:linear-gradient(135deg,#0d3025,#176b4d);color:#fff;padding:22px 16px 25px;text-align:center}
+header .mark{width:48px;height:48px;border:1px solid #c6a45b;border-radius:15px;display:grid;place-items:center;margin:0 auto 9px;color:#e7d4a5;font-size:25px}
+header h1{font-size:22px;margin:5px 0;letter-spacing:.4px}
+header p{margin:5px 0;color:#e0ebe5;font-size:14px}
+header strong{color:#e7d4a5;font-size:13px}
+main{max-width:900px;margin:18px auto;padding:0 13px 30px}
+.panel,.module-card{background:var(--white);border:1px solid var(--line);border-radius:17px;padding:17px;margin-bottom:14px;box-shadow:0 5px 18px #123d3009}
+h2,h3,h4{color:var(--green);margin:4px 0 13px}
+h2{font-size:20px}h3{font-size:18px}h4{font-size:15px}
+p{line-height:1.45}
+input,textarea,button,select{font:inherit}
+input,textarea,select{width:100%;padding:12px 13px;margin:6px 0 10px;border:1px solid #d7e1da;border-radius:10px;background:#fff;color:var(--ink)}
+textarea{resize:vertical}
+button{border:0;border-radius:10px;padding:12px 14px;background:var(--green2);color:white;font-weight:bold;cursor:pointer}
+button:disabled{opacity:.5;cursor:not-allowed}
+button.secondary{background:#e9f1ec;color:var(--green)}
+button.gold{background:#b18b43;color:#fff}
+button.danger{background:#a83232}
+button.small{padding:8px 10px;font-size:12px}
+.hidden{display:none!important}
+.muted{color:var(--muted);font-size:13px}
+.status{color:#a83232;font-size:13px;min-height:18px}
+.topline{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.pill{display:inline-block;border-radius:99px;padding:5px 9px;background:#e8f3ec;color:#176b4d;font-size:11px;font-weight:bold}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}
+.module-card{margin:0;text-align:left;min-height:112px;color:var(--ink);display:flex;flex-direction:column;gap:8px;justify-content:center}
+.module-card .ico{font-size:24px;color:var(--green2)}
+.module-card b{font-size:15px;color:var(--green)}
+.module-card small{font-size:12px;color:var(--muted);font-weight:normal}
+.module-card:active{transform:scale(.99)}
+.navrow{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.navrow button{flex:1;min-width:110px;font-size:13px}
+.navrow button.active{background:var(--green);outline:2px solid #d8c28f}
+.message-list{height:310px;overflow-y:auto;background:#f5f8f6;padding:10px;border-radius:12px;border:1px solid var(--line)}
+.msg{background:#fff;padding:10px;border-radius:11px;margin:8px 0;max-width:90%;overflow-wrap:anywhere;border:1px solid #edf1ed}
+.msg.mine{margin-left:auto;background:#e1f3e8}
+.msg small{display:block;color:#718078;font-size:11px;margin-bottom:5px}
+.msg p{margin:3px 0;white-space:pre-wrap}
+.member,.event-item,.conversation{padding:12px 4px;border-bottom:1px solid var(--line)}
+.member:last-child,.event-item:last-child{border-bottom:0}
+.online{color:#159447}.offline{color:#858585}
+#notice{position:fixed;top:10px;left:5%;width:90%;max-width:600px;left:50%;transform:translateX(-50%);background:var(--green);color:#fff;padding:14px;border-radius:12px;display:none;z-index:20;box-shadow:0 6px 22px #0003}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.file-preview{max-width:100%;max-height:220px;border-radius:10px;margin-top:8px}
+.event-item h4{margin:3px 0 7px}
+.event-meta{font-size:12px;color:var(--muted);margin:5px 0}
+.footer{text-align:center;color:#87928c;font-size:11px;padding:18px}
+hr{border:0;border-top:1px solid var(--line);margin:16px 0}
+@media(min-width:650px){.grid{grid-template-columns:repeat(4,minmax(0,1fr))}.module-card{min-height:135px;padding:18px}}
+@media(max-width:430px){header h1{font-size:19px}.panel{padding:14px}.two{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div id="notice" role="status"></div>
+<header>
+  <div class="mark">♫</div>
+  <h1>FLUKI GROUPE CENTRAL</h1>
+  <p>Direction Urbaine de Likasi</p>
+  <strong>Héritage du Saint-Esprit</strong>
+</header>
+<main>
+<section id="auth" class="panel">
+  <h3>Connexion des membres</h3>
+  <input id="email" type="email" autocomplete="username" placeholder="Adresse e-mail">
+  <input id="password" type="password" autocomplete="current-password" placeholder="Mot de passe">
+  <button id="loginButton" onclick="login()">SE CONNECTER</button>
+  <p id="status" class="status"></p>
+</section>
 
-<!DOCTYPE html>  <html lang="fr">  
-<head>  
-<meta charset="UTF-8">  
-<meta name="viewport" content="width=device-width, initial-scale=1">  
-<title>FLUKI GROUPE CENTRAL</title>  
-<style>  
-*{box-sizing:border-box}  
-body{margin:0;background:#f1f4f8;font-family:Arial,sans-serif;color:#172033}  
-header{background:#123d30;color:white;text-align:center;padding:22px 10px}  
-header h1{font-size:25px}  
-main{max-width:650px;margin:20px auto;padding:12px}  
-.panel{background:white;padding:18px;border-radius:15px;box-shadow:0 2px 12px #0001;margin-bottom:15px}  
-input,textarea,button,select{width:100%;padding:13px;margin:7px 0;border-radius:8px;font-size:16px}  
-input,textarea,select{border:1px solid #ddd}  
-button{background:#176b4d;color:white;border:0;font-weight:bold;cursor:pointer}  
-button:disabled{opacity:.5}  
-.secondary{background:#e7eee9;color:#176b4d}  
-.hidden{display:none!important}  
-#status{color:#b42318;font-size:14px}  
-#adminStatus{font-size:14px;color:#176b4d;overflow-wrap:anywhere}  
-.tabs{display:grid;grid-template-columns:1fr 1fr;gap:7px}  
-.tabs button{font-size:13px;padding:12px 5px}  
-.tabs button.active{background:#123d30}  
-.message-list{height:330px;overflow-y:auto;background:#f5f7f9;padding:10px;border-radius:10px}  
-.msg{background:white;padding:10px;border-radius:10px;margin:8px 0;max-width:90%;overflow-wrap:anywhere}  
-.msg.mine{margin-left:auto;background:#d9f4e6}  
-.msg small{display:block;color:#65716b;font-size:11px;margin-bottom:5px}  
-.msg p{margin:3px 0}  
-.online{color:#159447}  
-.offline{color:#858585}  
-.member{padding:12px;border-bottom:1px solid #eee;cursor:pointer}  
-.member:active{background:#eaf4ee}  
-#notice{position:fixed;top:10px;left:5%;width:90%;background:#123d30;color:white;padding:14px;border-radius:10px;display:none;z-index:10}  
-#chatTitle{font-weight:bold}  
-#conversationList{max-height:180px;overflow:auto}  
-#soundButton{background:#e7eee9;color:#176b4d}  
-.footer{text-align:center;color:#777;font-size:12px;padding:15px}  
-</style>  
-</head>  
-<body>  <div id="notice"></div>  <header>  
-<h1>FLUKI GROUPE CENTRAL</h1>  
-<p>Direction Urbaine de Likasi</p>  
-<strong>Héritage du Saint-Esprit</strong>  
-</header>  <main>  
-<section id="auth" class="panel">  
-<h3>Connexion des membres</h3>  
-<input id="email" type="email" placeholder="Adresse e-mail">  
-<input id="password" type="password" placeholder="Mot de passe">  
-<button id="loginButton" onclick="login()">SE CONNECTER</button>  
-<p id="status"></p>  
-</section>  <section id="home" class="hidden">  
-<div class="panel">  
-<h3 id="welcome"></h3>  
-<p>Bienvenue dans FLUKI GROUPE CENTRAL.</p>  
-<p>Statut : <span class="online">● Connecté</span></p>  
-<button id="notifyButton" class="secondary" onclick="enableNotifications()">ACTIVER LES NOTIFICATIONS</button>  
-<button id="soundButton" onclick="toggleSound()">SON : ACTIVÉ</button>  
-<button onclick="logout()">DÉCONNEXION</button>  
-</div>  <div class="panel">  
-<div class="tabs">  
-<button id="tabGeneral" class="active" onclick="showTab('general')">GROUPE GÉNÉRAL</button>  
-<button id="tabPrivate" onclick="showTab('private')">MESSAGES PRIVÉS</button>  
-<button id="tabMembers" onclick="showTab('members')">MEMBRES EN LIGNE</button>  
-<button id="tabPresence" onclick="showTab('presence')">TOUS LES MEMBRES</button>  
-<button id="tabAdmin" class="hidden" onclick="showTab('admin')">ADMINISTRATION</button>  
-</div>  
-</div>  <section id="general" class="panel">  
-<h3>Communication générale</h3>  
-<div id="generalMessages" class="message-list"></div>  
-<textarea id="generalText" rows="2" placeholder="Écrire un message..."></textarea>  
-<button onclick="sendGeneral()">ENVOYER</button>  
-</section>  <section id="private" class="panel hidden">  
-<h3>Messagerie privée</h3>  
-<h4>Mes conversations</h4>  
-<div id="conversationList"><p>Chargement des conversations...</p></div>  
-<hr>  
-<h4>Nouvelle conversation</h4>  
-<select id="memberSelect">  
-<option value="">Choisir un membre</option>  
-</select>  
-<button onclick="openPrivate()">OUVRIR LA CONVERSATION</button>  
-<hr>  
-<h4 id="chatTitle">Aucune conversation sélectionnée</h4>  
-<div id="privateMessages" class="message-list"></div>  
-<textarea id="privateText" rows="2" placeholder="Votre message privé..." disabled></textarea>  
-<button id="privateSend" onclick="sendPrivate()" disabled>ENVOYER</button>  
-</section>  <section id="members" class="panel hidden">  
-<h3>Membres actuellement en ligne</h3>  
-<div id="onlineMembers">Chargement...</div>  
-</section>  <section id="presence" class="panel hidden">  
-<h3>Annuaire des membres</h3>  
-<div id="allMembers">Chargement...</div>  
-</section>  <section id="admin" class="panel hidden">  
-<h3>ADMINISTRATION</h3>  
-<p>Création des comptes des membres du FLUKI.</p>  
-<input id="newName" type="text" placeholder="Nom complet du membre">  
-<input id="newEmail" type="email" placeholder="Adresse e-mail du membre">  
-<input id="newPassword" type="password" placeholder="Mot de passe provisoire">  
-<input id="newFunction" type="text" placeholder="Fonction au sein du FLUKI">  
-<select id="newPartition">  
-<option value="">Choisir une partition</option>  
-<option value="FLÛTE 1">FLÛTE 1</option>  
-<option value="FLÛTE 2">FLÛTE 2</option>  
-<option value="FLÛTE 3">FLÛTE 3</option>  
-<option value="FLÛTE 4">FLÛTE 4</option>  
-<option value="BATTERIE">BATTERIE</option>  
-</select>  
-<button id="createButton" onclick="createMember()">CRÉER LE COMPTE</button>  
-<p id="adminStatus"></p>  
-</section>  
-</section>  <div class="footer">FLUKI GROUPE CENTRAL – Direction Urbaine de Likasi</div>  
-</main>  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>  <script>  
-const firebaseConfig={  
-apiKey:"AIzaSyAhhWntamHg9pkroRhZlv8Fw8ZY_0_Nnsk",  
-authDomain:"fluki-groupe.firebaseapp.com",  
-databaseURL:"https://fluki-groupe-default-rtdb.firebaseio.com",  
-projectId:"fluki-groupe",  
-storageBucket:"fluki-groupe.firebasestorage.app",  
-messagingSenderId:"998777967564",  
-appId:"1:998777967564:web:6ca70e9b2e3f9a50e04369"  
-};  
-  
-firebase.initializeApp(firebaseConfig);  
-  
-const auth=firebase.auth();  
-const db=firebase.database();  
-  
-let currentUser=null;  
-let myProfile=null;  
-let currentChat=null;  
-let generalListener=null;  
-let privateListener=null;  
-let usersListener=null;  
-let presenceListener=null;  
-let soundEnabled=true;  
-let knownGeneral={};  
-let knownPrivate={};  
-  
-const $=id=>document.getElementById(id);  
-const ADMIN_EMAIL="dtjonathan790@gmail.com";  
-  
-function showStatus(message){  
-$("status").textContent=message;  
-}  
-  
-async function login(){  
-const email=$("email").value.trim();  
-const password=$("password").value;  
-const button=$("loginButton");  
-  
-if(!email||!password){  
-showStatus("Entrez votre adresse e-mail et votre mot de passe.");  
-return;  
-}  
-  
-button.disabled=true;  
-button.textContent="CONNEXION EN COURS...";  
-showStatus("");  
-  
-try{  
-await auth.signInWithEmailAndPassword(email,password);  
-}catch(error){  
-showStatus("Erreur : "+error.message);  
-button.disabled=false;  
-button.textContent="SE CONNECTER";  
-}  
-}  
-  
-async function logout(){  
-try{  
-if(currentUser){  
-await db.ref("presence/"+currentUser.uid).set({  
-online:false,  
-lastSeen:firebase.database.ServerValue.TIMESTAMP  
-});  
-}  
-await auth.signOut();  
-}catch(error){  
-alert("Erreur de déconnexion : "+error.message);  
-}  
-}  
-  
-function showNotice(message){  
-const box=$("notice");  
-box.textContent=message;  
-box.style.display="block";  
-setTimeout(()=>box.style.display="none",4000);  
-}  
-  
-function beep(){  
-if(!soundEnabled)return;  
-try{  
-const context=new (window.AudioContext||window.webkitAudioContext)();  
-const oscillator=context.createOscillator();  
-const gain=context.createGain();  
-oscillator.connect(gain);  
-gain.connect(context.destination);  
-oscillator.frequency.value=750;  
-gain.gain.value=0.08;  
-oscillator.start();  
-oscillator.stop(context.currentTime+0.18);  
-}catch(e){}  
-}  
-  
-async function enableNotifications(){  
-if(!("Notification" in window)){  
-alert("Les notifications ne sont pas disponibles dans ce navigateur.");  
-return;  
-}  
-const result=await Notification.requestPermission();  
-if(result==="granted"){  
-$("notifyButton").textContent="NOTIFICATIONS ACTIVÉES";  
-alert("Notifications autorisées.");  
-}else{  
-alert("Autorisation des notifications non accordée.");  
-}  
-}  
-  
-function toggleSound(){  
-soundEnabled=!soundEnabled;  
-$("soundButton").textContent="SON : "+(soundEnabled?"ACTIVÉ":"DÉSACTIVÉ");  
-}  
-  
-function notify(message){  
-showNotice(message);  
-beep();  
-if(document.hidden&&"Notification" in window&&Notification.permission==="granted"){  
-new Notification("FLUKI GROUPE CENTRAL",{body:message});  
-}  
-}  
-  
-function showTab(tab){  
-["general","private","members","presence","admin"].forEach(name=>{  
-$(name).classList.toggle("hidden",name!==tab);  
-});  
-["General","Private","Members","Presence","Admin"].forEach(name=>{  
-$("tab"+name).classList.toggle("active",name.toLowerCase()===tab);  
-});  
-}  
-  
-function escapeHTML(value){  
-return String(value??"").replace(/[&<>"']/g,c=>({  
-"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"  
-}[c]));  
-}  
-  
-function formatDate(timestamp){  
-if(!timestamp)return "";  
-return new Date(timestamp).toLocaleString("fr-FR",{  
-day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"  
-});  
-}  
-  
-function addMessage(container,message){  
-const mine=message.uid===currentUser.uid;  
-const div=document.createElement("div");  
-div.className="msg"+(mine?" mine":"");  
-div.innerHTML=  
-"<small>"+escapeHTML(message.name||"Membre")+  
-" · "+formatDate(message.createdAt)+"</small>"+  
-"<p>"+escapeHTML(message.text)+"</p>";  
-container.appendChild(div);  
-}  
-  
-function markGeneralRead(id){  
-if(!currentUser)return;  
-db.ref("messageReads/"+id+"/"+currentUser.uid).set(true);  
-}  
-  
-function listenGeneral(){  
-if(generalListener){  
-db.ref("messages").off("child_added",generalListener);  
-}  
-knownGeneral={};  
-$("generalMessages").innerHTML="";  
-  
-const ref=db.ref("messages").limitToLast(100);  
-  
-generalListener=snapshot=>{  
-const message=snapshot.val();  
-if(!message)return;  
-  
-const id=snapshot.key;  
-addMessage($("generalMessages"),message);  
-$("generalMessages").scrollTop=$("generalMessages").scrollHeight;  
-  
-if(!knownGeneral[id]){  
-knownGeneral[id]=true;  
-if(message.uid!==currentUser.uid){  
-notify("Nouveau message de "+(message.name||"un membre"));  
-}  
-}  
-  
-if(message.uid!==currentUser.uid){  
-markGeneralRead(id);  
-}  
-};  
-  
-ref.on("child_added",generalListener);  
-}  
-  
-async function sendGeneral(){  
-const text=$("generalText").value.trim();  
-if(!text||!currentUser||!myProfile)return;  
-  
-try{  
-await db.ref("messages").push({  
-uid:currentUser.uid,  
-name:myProfile.name||currentUser.email,  
-text:text,  
-createdAt:firebase.database.ServerValue.TIMESTAMP  
-});  
-$("generalText").value="";  
-}catch(error){  
-alert("Impossible d'envoyer le message : "+error.message);  
-}  
-}  
-  
-function loadUsers(){  
-if(usersListener){  
-db.ref("users").off("value",usersListener);  
-}  
-  
-usersListener=snapshot=>{  
-const users=snapshot.val()||{};  
-window.flukiUsers=users;  
-const select=$("memberSelect");  
-const previous=select.value;  
-  
-select.innerHTML='<option value="">Choisir un membre</option>';  
-$("allMembers").innerHTML="";  
-$("onlineMembers").innerHTML="";  
-  
-Object.entries(users).forEach(([uid,user])=>{  
-if(user.status!=="approved"||uid===currentUser.uid)return;  
-  
-const option=document.createElement("option");  
-option.value=uid;  
-option.textContent=(user.name||user.email||"Membre")+" — "+(user.partition||"");  
-select.appendChild(option);  
-  
-const div=document.createElement("div");  
-div.className="member";  
-div.innerHTML="<strong>"+escapeHTML(user.name||"Membre")+"</strong><br>"+  
-"<small>"+escapeHTML(user.function||user.role||"")+" · "+  
-escapeHTML(user.partition||"")+"</small>";  
-$("allMembers").appendChild(div);  
-});  
-  
-if(previous)select.value=previous;  
-};  
-  
-db.ref("users").on("value",usersListener);  
-}  
-  
-function listenPresence(){  
-if(presenceListener){  
-db.ref("presence").off("value",presenceListener);  
-}  
-  
-presenceListener=snapshot=>{  
-const states=snapshot.val()||{};  
-$("onlineMembers").innerHTML="";  
-const userSnapshotCache=window.flukiUsers||{};  
-let onlineCount=0;  
-  
-Object.entries(userSnapshotCache).forEach(([uid,user])=>{  
-if(user.status!=="approved"||uid===currentUser.uid)return;  
-const state=states[uid];  
-if(state&&state.online){  
-onlineCount++;  
-const div=document.createElement("div");  
-div.className="member";  
-div.innerHTML='<span class="online">● EN LIGNE</span><br><strong>'+  
-escapeHTML(user.name||"Membre")+'</strong><br><small>'+  
-escapeHTML(user.partition||"")+'</small>';  
-$("onlineMembers").appendChild(div);  
-}  
-});  
-  
-if(!onlineCount){  
-$("onlineMembers").textContent="Aucun autre membre en ligne.";  
-}  
-};  
-  
-db.ref("presence").on("value",presenceListener);  
-}  
-  
-async function openPrivate(){  
-const otherUid=$("memberSelect").value;  
-if(!otherUid){  
-alert("Choisissez un membre.");  
-return;  
-}  
-  
-try{  
-const existing=await db.ref("userChats/"+currentUser.uid).once("value");  
-let chatId=null;  
-  
-for(const id of Object.keys(existing.val()||{})){  
-const metaSnap=await db.ref("privateChats/"+id+"/meta").once("value");  
-const meta=metaSnap.val();  
-if(meta&&meta.members&&meta.members[otherUid]===true){  
-chatId=id;  
-break;  
-}  
-}  
-  
-if(!chatId){  
-chatId=db.ref("privateChats").push().key;  
-const members={  
-[currentUser.uid]:true,  
-[otherUid]:true  
-};  
-  
-await db.ref("privateChats/"+chatId+"/meta").set({  
-createdBy:currentUser.uid,  
-members:members,  
-createdAt:firebase.database.ServerValue.TIMESTAMP  
-});  
-  
-await db.ref("userChats/"+currentUser.uid+"/"+chatId).set({  
-createdBy:currentUser.uid,  
-otherUid:otherUid  
-});  
-  
-await db.ref("userChats/"+otherUid+"/"+chatId).set({  
-createdBy:currentUser.uid,  
-otherUid:currentUser.uid  
-});  
-}  
-  
-const profile=window.flukiUsers[otherUid];  
-startPrivate(chatId,profile?.name||"Membre");  
-  
-}catch(error){  
-alert("Erreur d'ouverture : "+error.message);  
-}  
-}  
-  
-function startPrivate(chatId,name){  
-if(privateListener&&currentChat){  
-db.ref("privateChats/"+currentChat+"/messages").off("child_added",privateListener);  
-}  
-  
-currentChat=chatId;  
-knownPrivate={};  
-$("chatTitle").textContent="Conversation avec "+name;  
-$("privateMessages").innerHTML="";  
-$("privateText").disabled=false;  
-$("privateSend").disabled=false;  
-  
-const ref=db.ref("privateChats/"+chatId+"/messages").limitToLast(100);  
-  
-privateListener=snapshot=>{  
-const message=snapshot.val();  
-if(!message)return;  
-  
-const id=snapshot.key;  
-addMessage($("privateMessages"),message);  
-$("privateMessages").scrollTop=$("privateMessages").scrollHeight;  
-  
-if(!knownPrivate[id]){  
-knownPrivate[id]=true;  
-if(message.uid!==currentUser.uid){  
-notify("Message privé de "+(message.name||"un membre"));  
-}  
-}  
-  
-if(message.uid!==currentUser.uid){  
-db.ref("privateChats/"+chatId+"/receipts/"+id+"/"+currentUser.uid).set(true);  
-}  
-};  
-  
-ref.on("child_added",privateListener);  
-loadConversations();  
-}  
-  
-async function sendPrivate(){  
-const text=$("privateText").value.trim();  
-if(!text||!currentChat||!myProfile)return;  
-  
-try{  
-await db.ref("privateChats/"+currentChat+"/messages").push({  
-uid:currentUser.uid,  
-name:myProfile.name||currentUser.email,  
-text:text,  
-createdAt:firebase.database.ServerValue.TIMESTAMP  
-});  
-$("privateText").value="";  
-}catch(error){  
-alert("Erreur d'envoi : "+error.message);  
-}  
-}  
-  
-async function loadConversations(){  
-const snap=await db.ref("userChats/"+currentUser.uid).once("value");  
-const chats=snap.val()||{};  
-const container=$("conversationList");  
-container.innerHTML="";  
-  
-for(const [id,info] of Object.entries(chats)){  
-try{  
-const metaSnap=await db.ref("privateChats/"+id+"/meta").once("value");  
-const meta=metaSnap.val();  
-if(!meta||!meta.members||!meta.members[currentUser.uid])continue;  
-  
-const otherUid=Object.keys(meta.members).find(uid=>uid!==currentUser.uid);  
-const user=window.flukiUsers[otherUid]||{};  
-const div=document.createElement("div");  
-div.className="member";  
-div.innerHTML="<strong>"+escapeHTML(user.name||"Membre")+"</strong><br><small>Ouvrir la conversation</small>";  
-div.onclick=()=>startPrivate(id,user.name||"Membre");  
-container.appendChild(div);  
-}catch(e){}  
-}  
-  
-if(!container.children.length){  
-container.textContent="Aucune conversation pour le moment.";  
-}  
-}  
-  
-async function setPresence(){  
-const ref=db.ref("presence/"+currentUser.uid);  
-  
-await ref.onDisconnect().set({  
-online:false,  
-lastSeen:firebase.database.ServerValue.TIMESTAMP  
-});  
-  
-await ref.set({  
-online:true,  
-lastSeen:firebase.database.ServerValue.TIMESTAMP  
-});  
-}  
-</script>  <script>  
-async function createMember(){  
-if(!currentUser||!myProfile||!currentUser.email||  
-currentUser.email.toLowerCase()!==ADMIN_EMAIL){  
-$("adminStatus").textContent="Accès réservé à l'administrateur.";  
-return;  
-}  
-  
-const name=$("newName").value.trim();  
-const email=$("newEmail").value.trim().toLowerCase();  
-const password=$("newPassword").value;  
-const memberFunction=$("newFunction").value.trim();  
-const partition=$("newPartition").value;  
-const button=$("createButton");  
-  
-if(!name||!email||!password||!memberFunction||!partition){  
-$("adminStatus").textContent="Veuillez remplir tous les champs.";  
-return;  
-}  
-  
-if(password.length<6){  
-$("adminStatus").textContent="Le mot de passe doit contenir au moins 6 caractères.";  
-return;  
-}  
-  
-button.disabled=true;  
-button.textContent="CRÉATION EN COURS...";  
-$("adminStatus").textContent="";  
-  
-let secondaryAuth=null;  
-let newUser=null;  
-  
-try{  
-let secondaryApp=firebase.apps.find(app=>app.name==="FLUKI_CREATION");  
-  
-if(!secondaryApp){  
-secondaryApp=firebase.initializeApp(firebaseConfig,"FLUKI_CREATION");  
-}  
-  
-secondaryAuth=secondaryApp.auth();  
-  
-const credential=await secondaryAuth.createUserWithEmailAndPassword(email,password);  
-newUser=credential.user;  
-  
-await db.ref("users/"+newUser.uid).set({  
-name:name,  
-email:email,  
-function:memberFunction,  
-partition:partition,  
-status:"approved",  
-createdAt:firebase.database.ServerValue.TIMESTAMP  
-});  
-  
-await secondaryAuth.signOut();  
-  
-$("adminStatus").textContent="Compte créé avec succès pour "+name+".";  
-$("newName").value="";  
-$("newEmail").value="";  
-$("newPassword").value="";  
-$("newFunction").value="";  
-$("newPartition").value="";  
-  
-showNotice("Nouveau membre créé : "+name);  
-  
-}catch(error){  
-$("adminStatus").textContent="Erreur : "+error.message;  
-  
-if(newUser){  
-try{  
-await newUser.delete();  
-}catch(deleteError){  
-$("adminStatus").textContent+=" Attention : vérifie aussi ce compte dans Authentication.";  
-}  
-}  
-  
-try{  
-if(secondaryAuth)await secondaryAuth.signOut();  
-}catch(e){}  
-}finally{  
-button.disabled=false;  
-button.textContent="CRÉER LE COMPTE";  
-}  
-}  
-  
-function stopListeners(){  
-if(generalListener){  
-db.ref("messages").off("child_added",generalListener);  
-generalListener=null;  
-}  
-if(usersListener){  
-db.ref("users").off("value",usersListener);  
-usersListener=null;  
-}  
-if(presenceListener){  
-db.ref("presence").off("value",presenceListener);  
-presenceListener=null;  
-}  
-if(privateListener&&currentChat){  
-db.ref("privateChats/"+currentChat+"/messages").off("child_added",privateListener);  
-privateListener=null;  
-}  
-currentChat=null;  
-}  
-  
-auth.onAuthStateChanged(async user=>{  
-stopListeners();  
-  
-if(user){  
-currentUser=user;  
-  
-try{  
-const profileSnap=await db.ref("users/"+user.uid).once("value");  
-myProfile=profileSnap.val();  
-  
-if(!myProfile||myProfile.status!=="approved"){  
-await auth.signOut();  
-showStatus("Votre compte n'est pas encore approuvé.");  
-return;  
-}  
-  
-$("auth").classList.add("hidden");  
-$("home").classList.remove("hidden");  
-$("welcome").textContent="Bienvenue "+(myProfile.name||user.email);  
-  
-const isAdmin=user.email&&user.email.toLowerCase()===ADMIN_EMAIL;  
-$("tabAdmin").classList.toggle("hidden",!isAdmin);  
-  
-await setPresence();  
-  
-listenGeneral();  
-loadUsers();  
-listenPresence();  
-loadConversations();  
-showTab("general");  
-  
-}catch(error){  
-$("home").classList.add("hidden");  
-$("auth").classList.remove("hidden");  
-showStatus("Erreur de chargement : "+error.message);  
-$("loginButton").disabled=false;  
-$("loginButton").textContent="SE CONNECTER";  
-}  
-  
-}else{  
-currentUser=null;  
-myProfile=null;  
-$("auth").classList.remove("hidden");  
-$("home").classList.add("hidden");  
-$("tabAdmin").classList.add("hidden");  
-$("loginButton").disabled=false;  
-$("loginButton").textContent="SE CONNECTER";  
-}  
-});  
-</script>  </body>  
-</html>  
+<section id="home" class="hidden">
+  <div class="panel">
+    <div class="topline">
+      <div><h2 id="welcome">Bienvenue</h2><span class="pill" id="roleLabel">MEMBRE</span></div>
+      <span class="online">● Connecté</span>
+    </div>
+    <p class="muted">Votre espace de communication et d'organisation du FLUKI.</p>
+    <div class="two">
+      <button id="notifyButton" class="secondary" onclick="enableNotifications()">ACTIVER LES NOTIFICATIONS</button>
+      <button id="soundButton" class="secondary" onclick="toggleSound()">SON : ACTIVÉ</button>
+    </div>
+    <button class="danger" onclick="logout()">DÉCONNEXION</button>
+  </div>
+
+  <div id="dashboard" class="grid">
+    <button class="module-card" onclick="openModule('communication')"><span class="ico">✉</span><b>COMMUNICATION</b><small>Groupe général et messages privés</small></button>
+    <button class="module-card" onclick="openModule('programmes')"><span class="ico">▦</span><b>PROGRAMMES</b><small>Calendrier général et partitions</small></button>
+    <button class="module-card" onclick="openModule('membres')"><span class="ico">♧</span><b>MEMBRES</b><small>Annuaire et présences</small></button>
+    <button id="adminCard" class="module-card hidden" onclick="openModule('administration')"><span class="ico">⚙</span><b>ADMINISTRATION</b><small>Comptes et responsabilités</small></button>
+  </div>
+
+  <section id="communication" class="panel hidden">
+    <div class="topline"><h3>Communication</h3><button class="secondary small" onclick="backHome()">← Accueil</button></div>
+    <div class="navrow">
+      <button id="commTabGeneral" class="active" onclick="showComm('general')">GROUPE GÉNÉRAL</button>
+      <button id="commTabPrivate" onclick="showComm('private')">MESSAGES PRIVÉS</button>
+    </div>
+    <div id="commGeneral">
+      <div id="generalMessages" class="message-list"></div>
+      <textarea id="generalText" rows="2" placeholder="Écrire un message..."></textarea>
+      <button onclick="sendGeneral()">ENVOYER</button>
+    </div>
+    <div id="commPrivate" class="hidden">
+      <h4>Mes conversations</h4>
+      <div id="conversationList" class="muted">Chargement...</div>
+      <hr>
+      <h4>Nouvelle conversation</h4>
+      <select id="memberSelect"><option value="">Choisir un membre</option></select>
+      <button class="secondary" onclick="openPrivate()">OUVRIR LA CONVERSATION</button>
+      <hr>
+      <h4 id="chatTitle">Aucune conversation sélectionnée</h4>
+      <div id="privateMessages" class="message-list"></div>
+      <textarea id="privateText" rows="2" placeholder="Votre message privé..." disabled></textarea>
+      <button id="privateSend" onclick="sendPrivate()" disabled>ENVOYER</button>
+    </div>
+  </section>
+
+  <section id="programmes" class="panel hidden">
+    <div class="topline"><h3>Programmes et calendrier</h3><button class="secondary small" onclick="backHome()">← Accueil</button></div>
+    <p class="muted">Calendrier général du FLUKI et programmes spécifiques des cinq partitions.</p>
+    <div class="two">
+      <select id="eventFilter" onchange="renderEvents()">
+        <option value="ALL">Toutes les publications</option>
+        <option value="GENERAL">Calendrier général</option>
+        <option value="FLÛTE 1">FLÛTE 1</option><option value="FLÛTE 2">FLÛTE 2</option>
+        <option value="FLÛTE 3">FLÛTE 3</option><option value="FLÛTE 4">FLÛTE 4</option>
+        <option value="BATTERIE">BATTERIE</option>
+      </select>
+      <input id="eventMonth" type="month" onchange="renderEvents()">
+    </div>
+    <div id="eventList"><p class="muted">Chargement des programmes...</p></div>
+    <div id="publishBox" class="hidden">
+      <hr><h3>Publier un programme</h3>
+      <p class="muted" id="publishHelp"></p>
+      <input id="eventTitle" placeholder="Titre du programme">
+      <div class="two">
+        <input id="eventDate" type="date">
+        <input id="eventTime" type="time">
+      </div>
+      <input id="eventPlace" placeholder="Lieu">
+      <select id="eventScope" onchange="updateScopeFields()">
+        <option value="GENERAL">Calendrier général – tous les membres</option>
+        <option value="PARTITION">Programme d'une partition</option>
+      </select>
+      <select id="eventPartition" class="hidden">
+        <option value="">Choisir la partition</option>
+        <option>FLÛTE 1</option><option>FLÛTE 2</option><option>FLÛTE 3</option><option>FLÛTE 4</option><option>BATTERIE</option>
+      </select>
+      <textarea id="eventDescription" rows="3" placeholder="Description et consignes"></textarea>
+      <label class="muted" for="eventFile">Joindre une photo ou un document PDF (facultatif)</label>
+      <input id="eventFile" type="file" accept="image/*,application/pdf">
+      <p class="muted">Formats acceptés : images et PDF. Taille maximale : 10 Mo.</p>
+      <button id="publishButton" onclick="publishEvent()">PUBLIER LE PROGRAMME</button>
+      <p id="eventStatus" class="status"></p>
+    </div>
+  </section>
+
+  <section id="membres" class="panel hidden">
+    <div class="topline"><h3>Membres</h3><button class="secondary small" onclick="backHome()">← Accueil</button></div>
+    <div class="navrow">
+      <button id="membersTabAll" class="active" onclick="showMembers('all')">ANNUAIRE</button>
+      <button id="membersTabOnline" onclick="showMembers('online')">EN LIGNE</button>
+    </div>
+    <div id="allMembers"></div>
+    <div id="onlineMembers" class="hidden"></div>
+  </section>
+
+  <section id="administration" class="panel hidden">
+    <div class="topline"><h3>Administration</h3><button class="secondary small" onclick="backHome()">← Accueil</button></div>
+    <div class="navrow">
+      <button class="active" id="adminTabAccounts" onclick="showAdmin('accounts')">COMPTES</button>
+      <button id="adminTabRoles" onclick="showAdmin('roles')">RESPONSABILITÉS</button>
+    </div>
+    <div id="adminAccounts">
+      <h4>Créer un compte membre</h4>
+      <input id="newName" placeholder="Nom complet du membre">
+      <input id="newEmail" type="email" placeholder="Adresse e-mail du membre">
+      <input id="newPassword" type="password" placeholder="Mot de passe provisoire (6 caractères minimum)">
+      <input id="newFunction" placeholder="Fonction au sein du FLUKI">
+      <select id="newPartition">
+        <option value="">Choisir une partition</option>
+        <option>FLÛTE 1</option><option>FLÛTE 2</option><option>FLÛTE 3</option><option>FLÛTE 4</option><option>BATTERIE</option>
+      </select>
+      <button id="createButton" onclick="createMember()">CRÉER LE COMPTE</button>
+      <p id="adminStatus" class="status"></p>
+    </div>
+    <div id="adminRoles" class="hidden">
+      <h4>Désigner un dirigeant adjoint ou un chef de partition</h4>
+      <p class="muted">DT Jonathan peut attribuer ou retirer les responsabilités des membres.</p>
+      <select id="roleMember"><option value="">Choisir un membre</option></select>
+      <select id="roleType" onchange="updateRoleFields()">
+        <option value="MEMBER">Membre – aucune responsabilité</option>
+        <option value="DTA">Dirigeant technique adjoint (DTA)</option>
+        <option value="CHEF_PARTITION">Chef de partition</option>
+      </select>
+      <select id="rolePartition" class="hidden">
+        <option value="">Choisir la partition</option>
+        <option>FLÛTE 1</option><option>FLÛTE 2</option><option>FLÛTE 3</option><option>FLÛTE 4</option><option>BATTERIE</option>
+      </select>
+      <button onclick="saveMemberRole()">ENREGISTRER LA RESPONSABILITÉ</button>
+      <p id="roleStatus" class="status"></p>
+      <hr><h4>Responsabilités actuelles</h4>
+      <div id="roleList"></div>
+    </div>
+  </section>
+</section>
+<div class="footer">FLUKI GROUPE CENTRAL – Direction Urbaine de Likasi</div>
+</main>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-storage-compat.js"></script>
+<script>
+const firebaseConfig={
+  apiKey:"AIzaSyAhhWntamHg9pkroRhZlv8Fw8ZY_0_Nnsk",
+  authDomain:"fluki-groupe.firebaseapp.com",
+  databaseURL:"https://fluki-groupe-default-rtdb.firebaseio.com",
+  projectId:"fluki-groupe",
+  storageBucket:"fluki-groupe.firebasestorage.app",
+  messagingSenderId:"998777967564",
+  appId:"1:998777967564:web:6ca70e9b2e3f9a50e04369"
+};
+if(!firebase.apps.length)firebase.initializeApp(firebaseConfig);
+const auth=firebase.auth(),db=firebase.database(),storage=firebase.storage();
+const ADMIN_EMAIL="dtjonathan790@gmail.com";
+const PARTITIONS=["FLÛTE 1","FLÛTE 2","FLÛTE 3","FLÛTE 4","BATTERIE"];
+let currentUser=null,myProfile=null,currentChat=null,generalListener=null,privateListener=null;
+let usersListener=null,presenceListener=null,eventListener=null,soundEnabled=true;
+let knownGeneral={},knownPrivate={},knownEvents={},flukiUsers={},presenceStates={};
+const $=id=>document.getElementById(id);
+const isAdmin=()=>!!(currentUser&&currentUser.email&&currentUser.email.toLowerCase()===ADMIN_EMAIL);
+const myRole=()=>isAdmin()?"ADMIN":(myProfile?.managementRole||"MEMBER");
+const canPublishGeneral=()=>isAdmin()||myRole()==="DTA";
+const canPublishPartition=p=>isAdmin()||(myRole()==="CHEF_PARTITION"&&myProfile?.partition===p);
+function showStatus(m){$("status").textContent=m}
+function showNotice(m){const n=$("notice");n.textContent=m;n.style.display="block";setTimeout(()=>n.style.display="none",4000)}
+function beep(){if(!soundEnabled)return;try{const c=new(window.AudioContext||window.webkitAudioContext)(),o=c.createOscillator(),g=c.createGain();o.connect(g);g.connect(c.destination);o.frequency.value=750;g.gain.value=.07;o.start();o.stop(c.currentTime+.16)}catch(e){}}
+function notify(m){showNotice(m);beep();if(document.hidden&&"Notification"in window&&Notification.permission==="granted"){new Notification("FLUKI GROUPE CENTRAL",{body:m})}}
+async function login(){const email=$("email").value.trim(),password=$("password").value,b=$("loginButton");if(!email||!password){showStatus("Entrez votre adresse e-mail et votre mot de passe.");return}b.disabled=true;b.textContent="CONNEXION EN COURS...";showStatus("");try{await auth.signInWithEmailAndPassword(email,password)}catch(e){showStatus("Erreur : "+e.message);b.disabled=false;b.textContent="SE CONNECTER"}}
+async function logout(){try{if(currentUser)await db.ref("presence/"+currentUser.uid).set({online:false,lastSeen:firebase.database.ServerValue.TIMESTAMP});await auth.signOut()}catch(e){alert("Erreur de déconnexion : "+e.message)}}
+async function enableNotifications(){if(!("Notification"in window)){alert("Notifications non disponibles dans ce navigateur.");return}const p=await Notification.requestPermission();if(p==="granted"){$("notifyButton").textContent="NOTIFICATIONS ACTIVÉES";alert("Notifications autorisées.")}else alert("Autorisation non accordée.")}
+function toggleSound(){soundEnabled=!soundEnabled;$("soundButton").textContent="SON : "+(soundEnabled?"ACTIVÉ":"DÉSACTIVÉ")}
+function escapeHTML(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function formatDate(t){if(!t)return"";return new Date(t).toLocaleString("fr-FR",{day:"2-digit",month:"2-digit",year:"numeric",hour:"2-digit",minute:"2-digit"})}
+function openModule(name){["communication","programmes","membres","administration"].forEach(x=>$(x).classList.toggle("hidden",x!==name));$("dashboard").classList.add("hidden");if(name==="programmes")renderEvents();if(name==="membres")renderMembers();if(name==="administration")renderRoles()}
+function backHome(){["communication","programmes","membres","administration"].forEach(x=>$(x).classList.add("hidden"));$("dashboard").classList.remove("hidden")}
+function showComm(tab){$("commGeneral").classList.toggle("hidden",tab!=="general");$("commPrivate").classList.toggle("hidden",tab!=="private");$("commTabGeneral").classList.toggle("active",tab==="general");$("commTabPrivate").classList.toggle("active",tab==="private")}
+function showMembers(tab){$("allMembers").classList.toggle("hidden",tab!=="all");$("onlineMembers").classList.toggle("hidden",tab!=="online");$("membersTabAll").classList.toggle("active",tab==="all");$("membersTabOnline").classList.toggle("active",tab==="online")}
+function showAdmin(tab){$("adminAccounts").classList.toggle("hidden",tab!=="accounts");$("adminRoles").classList.toggle("hidden",tab!=="roles");$("adminTabAccounts").classList.toggle("active",tab==="accounts");$("adminTabRoles").classList.toggle("active",tab==="roles")}
+function addMessage(container,m){const d=document.createElement("div");d.className="msg"+(m.uid===currentUser.uid?" mine":"");d.innerHTML="<small>"+escapeHTML(m.name||"Membre")+" · "+formatDate(m.createdAt)+"</small><p>"+escapeHTML(m.text)+"</p>";container.appendChild(d)}
+function listenGeneral(){if(generalListener)db.ref("messages").off("child_added",generalListener);knownGeneral={};$("generalMessages").innerHTML="";generalListener=s=>{const m=s.val();if(!m)return;addMessage($("generalMessages"),m);$("generalMessages").scrollTop=$("generalMessages").scrollHeight;if(!knownGeneral[s.key]){knownGeneral[s.key]=true;if(m.uid!==currentUser.uid)notify("Nouveau message de "+(m.name||"un membre"))}if(m.uid!==currentUser.uid)db.ref("messageReads/"+s.key+"/"+currentUser.uid).set(true).catch(()=>{})};db.ref("messages").limitToLast(100).on("child_added",generalListener)}
+async function sendGeneral(){const text=$("generalText").value.trim();if(!text||!myProfile)return;try{await db.ref("messages").push({uid:currentUser.uid,name:myProfile.name||currentUser.email,text,createdAt:firebase.database.ServerValue.TIMESTAMP});$("generalText").value=""}catch(e){alert("Envoi impossible : "+e.message)}}
+function loadUsers(){if(usersListener)db.ref("users").off("value",usersListener);usersListener=s=>{flukiUsers=s.val()||{};window.flukiUsers=flukiUsers;populateMemberSelect();populateRoleSelect();renderMembers();loadConversations();renderRoles()};db.ref("users").on("value",usersListener)}
+function populateMemberSelect(){const s=$("memberSelect"),old=s.value;s.innerHTML='<option value="">Choisir un membre</option>';Object.entries(flukiUsers).forEach(([uid,u])=>{if(u.status!=="approved"||uid===currentUser.uid)return;const o=document.createElement("option");o.value=uid;o.textContent=(u.name||u.email||"Membre")+" — "+(u.partition||"");s.appendChild(o)});if(old)s.value=old}
+function populateRoleSelect(){const s=$("roleMember"),old=s.value;s.innerHTML='<option value="">Choisir un membre</option>';Object.entries(flukiUsers).forEach(([uid,u])=>{if(u.status!=="approved"||uid===currentUser.uid)return;const o=document.createElement("option");o.value=uid;o.textContent=(u.name||u.email||"Membre")+" — "+(u.partition||"");s.appendChild(o)});if(old)s.value=old}
+function listenPresence(){if(presenceListener)db.ref("presence").off("value",presenceListener);presenceListener=s=>{presenceStates=s.val()||{};renderMembers()};db.ref("presence").on("value",presenceListener)}
+function renderMembers(){const all=$("allMembers"),online=$("onlineMembers");if(!all||!online)return;all.innerHTML="";online.innerHTML="";let count=0;Object.entries(flukiUsers).forEach(([uid,u])=>{if(u.status!=="approved")return;const p=presenceStates[uid];const isOn=!!(p&&p.online);const role=u.managementRole==="DTA"?"DTA":u.managementRole==="CHEF_PARTITION"?"Chef "+(u.partition||""):"Membre";const html="<strong>"+escapeHTML(u.name||u.email||"Membre")+"</strong><br><small>"+escapeHTML(u.function||role)+" · "+escapeHTML(u.partition||"")+"</small><br><small class='"+(isOn?"online":"offline")+"'>● "+(isOn?"EN LIGNE":"HORS LIGNE")+"</small>";const d=document.createElement("div");d.className="member";d.innerHTML=html;all.appendChild(d);if(isOn&&uid!==currentUser.uid){const x=d.cloneNode(true);online.appendChild(x);count++}});if(!all.children.length)all.textContent="Aucun membre enregistré.";if(!count)online.textContent="Aucun autre membre en ligne."}
+async function setPresence(){const r=db.ref("presence/"+currentUser.uid);await r.onDisconnect().set({online:false,lastSeen:firebase.database.ServerValue.TIMESTAMP});await r.set({online:true,lastSeen:firebase.database.ServerValue.TIMESTAMP})}
+async function openPrivate(){const other=$("memberSelect").value;if(!other){alert("Choisissez un membre.");return}try{const old=await db.ref("userChats/"+currentUser.uid).once("value");let id=null;for(const chatId of Object.keys(old.val()||{})){const ms=await db.ref("privateChats/"+chatId+"/meta").once("value"),meta=ms.val();if(meta?.members?.[other]===true){id=chatId;break}}if(!id){id=db.ref("privateChats").push().key;const members={[currentUser.uid]:true,[other]:true};await db.ref("privateChats/"+id+"/meta").set({createdBy:currentUser.uid,members,createdAt:firebase.database.ServerValue.TIMESTAMP});await db.ref("userChats/"+currentUser.uid+"/"+id).set({createdBy:currentUser.uid,otherUid:other});await db.ref("userChats/"+other+"/"+id).set({createdBy:currentUser.uid,otherUid:currentUser.uid})}startPrivate(id,flukiUsers[other]?.name||"Membre")}catch(e){alert("Erreur d'ouverture : "+e.message)}}
+function startPrivate(id,name){if(privateListener&&currentChat)db.ref("privateChats/"+currentChat+"/messages").off("child_added",privateListener);currentChat=id;knownPrivate={};$("chatTitle").textContent="Conversation avec "+name;$("privateMessages").innerHTML="";$("privateText").disabled=false;$("privateSend").disabled=false;privateListener=s=>{const m=s.val();if(!m)return;addMessage($("privateMessages"),m);$("privateMessages").scrollTop=$("privateMessages").scrollHeight;if(!knownPrivate[s.key]){knownPrivate[s.key]=true;if(m.uid!==currentUser.uid)notify("Message privé de "+(m.name||"un membre"))}if(m.uid!==currentUser.uid)db.ref("privateChats/"+id+"/receipts/"+s.key+"/"+currentUser.uid).set(true).catch(()=>{})};db.ref("privateChats/"+id+"/messages").limitToLast(100).on("child_added",privateListener);loadConversations()}
+async function sendPrivate(){const text=$("privateText").value.trim();if(!text||!currentChat||!myProfile)return;try{await db.ref("privateChats/"+currentChat+"/messages").push({uid:currentUser.uid,name:myProfile.name||currentUser.email,text,createdAt:firebase.database.ServerValue.TIMESTAMP});$("privateText").value=""}catch(e){alert("Erreur d'envoi : "+e.message)}}
+async function loadConversations(){if(!currentUser)return;try{const s=await db.ref("userChats/"+currentUser.uid).once("value"),chats=s.val()||{},c=$("conversationList");c.innerHTML="";for(const[id]of Object.entries(chats)){try{const ms=await db.ref("privateChats/"+id+"/meta").once("value"),meta=ms.val();if(!meta?.members?.[currentUser.uid])continue;const other=Object.keys(meta.members).find(x=>x!==currentUser.uid),u=flukiUsers[other]||{};const d=document.createElement("div");d.className="conversation";d.innerHTML="<strong>"+escapeHTML(u.name||"Membre")+"</strong><br><small class='muted'>Ouvrir la conversation</small>";d.onclick=()=>startPrivate(id,u.name||"Membre");c.appendChild(d)}catch(e){}}if(!c.children.length)c.textContent="Aucune conversation pour le moment."}catch(e){$("conversationList").textContent="Chargement impossible : "+e.message}}
+function canPublishScope(scope,partition){return scope==="GENERAL"?canPublishGeneral():canPublishPartition(partition)}
+function setupPublisher(){const box=$("publishBox");const allowed=isAdmin()||myRole()==="DTA"||myRole()==="CHEF_PARTITION";box.classList.toggle("hidden",!allowed);if(!allowed)return;const p=$("publishHelp");if(isAdmin())p.textContent="Administrateur : vous pouvez publier le calendrier général et les programmes de toutes les partitions.";else if(myRole()==="DTA")p.textContent="DTA : vous pouvez publier le calendrier général pour tous les membres.";else p.textContent="Chef de partition : vous pouvez publier uniquement pour "+(myProfile.partition||"votre partition")+".";
+$("eventScope").value=(myRole()==="CHEF_PARTITION"&&!isAdmin())?"PARTITION":"GENERAL";$("eventScope").disabled=myRole()==="CHEF_PARTITION"&&!isAdmin();$("eventPartition").classList.toggle("hidden",$("eventScope").value!=="PARTITION");if(myRole()==="CHEF_PARTITION"&&!isAdmin()){$("eventPartition").innerHTML='<option>'+escapeHTML(myProfile.partition||"")+'</option>';$("eventPartition").value=myProfile.partition||""}else if(isAdmin()){$("eventPartition").innerHTML='<option value="">Choisir la partition</option>'+PARTITIONS.map(x=>'<option>'+x+'</option>').join("")}}
+function updateScopeFields(){$("eventPartition").classList.toggle("hidden",$("eventScope").value!=="PARTITION")}
+function listenEvents(){if(eventListener)db.ref("events").off("value",eventListener);knownEvents={};eventListener=s=>{const data=s.val()||{};Object.entries(data).forEach(([id,e])=>{if(!knownEvents[id]){knownEvents[id]=true;if(e.createdBy!==currentUser.uid)notify("Nouveau programme : "+(e.title||"Publication"))}});window.flukiEvents=data;renderEvents()};db.ref("events").on("value",eventListener)}
+function renderEvents(){const box=$("eventList");if(!box)return;setupPublisher();const all=window.flukiEvents||{},filter=$("eventFilter").value||"ALL",month=$("eventMonth").value;box.innerHTML="";const arr=Object.entries(all).filter(([id,e])=>(filter==="ALL"||(filter==="GENERAL"?e.scope==="GENERAL":e.partition===filter))&&(!month||String(e.date||"").startsWith(month))).sort((a,b)=>String(a[1].date||"").localeCompare(String(b[1].date||"")));if(!arr.length){box.innerHTML='<p class="muted">Aucun programme pour cette période.</p>';return}arr.forEach(([id,e])=>{const d=document.createElement("article");d.className="event-item";const category=e.scope==="GENERAL"?"CALENDRIER GÉNÉRAL":(e.partition||"PARTITION");let attachment="";if(e.file?.url){attachment=e.file.type==="application/pdf"||String(e.file.name||"").toLowerCase().endsWith(".pdf")?'<p><a href="'+escapeHTML(e.file.url)+'" target="_blank" rel="noopener">📄 Consulter le PDF : '+escapeHTML(e.file.name||"document")+'</a></p>':'<p><a href="'+escapeHTML(e.file.url)+'" target="_blank" rel="noopener"><img class="file-preview" src="'+escapeHTML(e.file.url)+'" alt="Document joint"></a></p>'}const canDelete=isAdmin()||e.createdBy===currentUser.uid;d.innerHTML='<span class="pill">'+escapeHTML(category)+'</span><h4>'+escapeHTML(e.title||"Programme")+'</h4><div class="event-meta">📅 '+escapeHTML(e.date||"")+' '+escapeHTML(e.time||"")+' · 📍 '+escapeHTML(e.place||"Non précisé")+'</div><p>'+escapeHTML(e.description||"")+'</p>'+attachment+'<div class="event-meta">Publié par '+escapeHTML(e.createdByName||"FLUKI")+'</div>'+(canDelete?'<button class="danger small" data-delete="'+escapeHTML(id)+'">SUPPRIMER</button>':'');const del=d.querySelector("[data-delete]");if(del)del.onclick=()=>deleteEvent(id);box.appendChild(d)})}
+async function publishEvent(){const title=$("eventTitle").value.trim(),date=$("eventDate").value,scope=$("eventScope").value,partition=$("eventPartition").value,file=$("eventFile").files[0],status=$("eventStatus"),btn=$("publishButton");if(!title||!date){status.textContent="Indiquez au minimum le titre et la date.";return}if(scope==="PARTITION"&&!partition){status.textContent="Choisissez une partition.";return}if(!canPublishScope(scope,partition)){status.textContent="Vous n'avez pas le droit de publier à cet endroit.";return}if(file&&(file.size>10*1024*1024||(!file.type.startsWith("image/")&&file.type!=="application/pdf"))){status.textContent="Choisissez une image ou un PDF de 10 Mo maximum.";return}btn.disabled=true;btn.textContent="PUBLICATION...";status.textContent="";let fileInfo=null;try{const ref=db.ref("events").push(),id=ref.key;if(file){const safeName=file.name.replace(/[^a-zA-Z0-9._-]/g,"_");const path="eventFiles/"+id+"/"+safeName;const upload=await storage.ref(path).put(file);const url=await upload.ref.getDownloadURL();fileInfo={name:file.name,type:file.type,url,path}}const record={title,date,time:$("eventTime").value||"",place:$("eventPlace").value.trim(),description:$("eventDescription").value.trim(),scope,partition:scope==="PARTITION"?partition:"",createdBy:currentUser.uid,createdByName:myProfile.name||currentUser.email,createdAt:firebase.database.ServerValue.TIMESTAMP,file:fileInfo};await ref.set(record);["eventTitle","eventDate","eventTime","eventPlace","eventDescription","eventFile"].forEach(id=>$(id).value="");status.textContent="Programme publié avec succès.";showNotice("Nouveau programme publié.");}catch(e){status.textContent="Erreur de publication : "+e.message}finally{btn.disabled=false;btn.textContent="PUBLIER LE PROGRAMME"}}
+async function deleteEvent(id){if(!confirm("Supprimer ce programme ?"))return;try{const s=await db.ref("events/"+id).once("value"),e=s.val();if(!isAdmin()&&e?.createdBy!==currentUser.uid){alert("Suppression non autorisée.");return}await db.ref("events/"+id).remove();if(e?.file?.path){try{await storage.ref(e.file.path).delete()}catch(x){}}showNotice("Programme supprimé.")}catch(e){alert("Suppression impossible : "+e.message)}}
+function updateRoleFields(){$("rolePartition").classList.toggle("hidden",$("roleType").value!=="CHEF_PARTITION")}
+function renderRoles(){const list=$("roleList");if(!list)return;list.innerHTML="";Object.entries(flukiUsers).forEach(([uid,u])=>{if(u.status!=="approved"||!u.managementRole||u.managementRole==="MEMBER")return;const d=document.createElement("div");d.className="member";d.innerHTML="<strong>"+escapeHTML(u.name||u.email||"Membre")+"</strong><br><small>"+escapeHTML(u.managementRole==="DTA"?"Dirigeant technique adjoint":"Chef de "+(u.partition||"partition"))+"</small>";list.appendChild(d)});if(!list.children.length)list.textContent="Aucune responsabilité attribuée."}
+async function saveMemberRole(){if(!isAdmin()){ $("roleStatus").textContent="Action réservée à l'administrateur.";return}const uid=$("roleMember").value,type=$("roleType").value,partition=$("rolePartition").value;if(!uid){$("roleStatus").textContent="Choisissez un membre.";return}if(type==="CHEF_PARTITION"&&!partition){$("roleStatus").textContent="Choisissez sa partition.";return}const update={managementRole:type};if(type==="CHEF_PARTITION")update.partition=partition;else if(type==="MEMBER")update.managementRole="MEMBER";try{await db.ref("users/"+uid).update(update);$("roleStatus").textContent="Responsabilité mise à jour.";showNotice("Responsabilité enregistrée.")}catch(e){$("roleStatus").textContent="Erreur : "+e.message}}
+async function createMember(){if(!isAdmin()){ $("adminStatus").textContent="Accès réservé à l'administrateur.";return}const name=$("newName").value.trim(),email=$("newEmail").value.trim().toLowerCase(),password=$("newPassword").value,memberFunction=$("newFunction").value.trim(),partition=$("newPartition").value,button=$("createButton");if(!name||!email||!password||!memberFunction||!partition){$("adminStatus").textContent="Veuillez remplir tous les champs.";return}if(password.length<6){$("adminStatus").textContent="Le mot de passe doit contenir au moins 6 caractères.";return}button.disabled=true;button.textContent="CRÉATION EN COURS...";let secondaryAuth=null,newUser=null;try{let app=firebase.apps.find(a=>a.name==="FLUKI_CREATION");if(!app)app=firebase.initializeApp(firebaseConfig,"FLUKI_CREATION");secondaryAuth=app.auth();const credential=await secondaryAuth.createUserWithEmailAndPassword(email,password);newUser=credential.user;await db.ref("users/"+newUser.uid).set({name,email,function:memberFunction,partition,status:"approved",managementRole:"MEMBER",createdAt:firebase.database.ServerValue.TIMESTAMP});await secondaryAuth.signOut();$("adminStatus").textContent="Compte créé avec succès pour "+name+".";["newName","newEmail","newPassword","newFunction","newPartition"].forEach(id=>$(id).value="");showNotice("Nouveau membre créé : "+name)}catch(e){$("adminStatus").textContent="Erreur : "+e.message;if(newUser){try{await newUser.delete()}catch(x){$("adminStatus").textContent+=" Vérifiez le compte dans Authentication."}}if(secondaryAuth)try{await secondaryAuth.signOut()}catch(x){}}finally{button.disabled=false;button.textContent="CRÉER LE COMPTE"}}
+function stopListeners(){if(generalListener){db.ref("messages").off("child_added",generalListener);generalListener=null}if(usersListener){db.ref("users").off("value",usersListener);usersListener=null}if(presenceListener){db.ref("presence").off("value",presenceListener);presenceListener=null}if(eventListener){db.ref("events").off("value",eventListener);eventListener=null}if(privateListener&&currentChat){db.ref("privateChats/"+currentChat+"/messages").off("child_added",privateListener);privateListener=null}currentChat=null}
+auth.onAuthStateChanged(async user=>{stopListeners();if(user){currentUser=user;try{const snap=await db.ref("users/"+user.uid).once("value");myProfile=snap.val();if(!myProfile||myProfile.status!=="approved"){await auth.signOut();showStatus("Votre compte n'est pas encore approuvé.");return}$("auth").classList.add("hidden");$("home").classList.remove("hidden");$("welcome").textContent="Bienvenue "+(myProfile.name||user.email);$("roleLabel").textContent=isAdmin()?"ADMINISTRATEUR":myRole()==="DTA"?"DIRIGEANT ADJOINT":myRole()==="CHEF_PARTITION"?"CHEF "+(myProfile.partition||""):"MEMBRE";$("adminCard").classList.toggle("hidden",!isAdmin());await setPresence();listenGeneral();loadUsers();listenPresence();listenEvents();showComm("general");backHome()}catch(e){$("home").classList.add("hidden");$("auth").classList.remove("hidden");showStatus("Erreur de chargement : "+e.message);$("loginButton").disabled=false;$("loginButton").textContent="SE CONNECTER"}}else{currentUser=null;myProfile=null;flukiUsers={};$("auth").classList.remove("hidden");$("home").classList.add("hidden");$("loginButton").disabled=false;$("loginButton").textContent="SE CONNECTER"}});
+
+</script>
+</body>
+</html>
